@@ -1,0 +1,90 @@
+@model IReadOnlyList<Product>
+
+@{
+    ViewData["Title"] = "Product Inventory";
+    var totalValue = Model.Sum(product => product.Price);
+    var lastUpdated = Model.Count == 0
+        ? "No entries yet"
+        : Model.Max(product => product.UpdatedAtUtc).ToLocalTime().ToString("MMM d, yyyy");
+}
+
+<section class="hero-band">
+    <div class="page-kicker">Local inventory priced in Kyat</div>
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-end">
+        <div>
+            <h1 class="page-title">SDL Stock Desk</h1>
+            <p class="page-copy mt-3">
+                A practical product ledger for shop counters, back rooms, and small warehouse teams that need prices kept visible and current.
+            </p>
+        </div>
+        <a class="btn btn-accent btn-hero" asp-action="Create">Add Item</a>
+    </div>
+</section>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success mt-4 mb-0" role="alert">@statusMessage</div>
+}
+
+<section class="metric-strip" aria-label="Inventory summary">
+    <div class="metric">
+        <span class="metric-label">Items</span>
+        <strong>@Model.Count</strong>
+    </div>
+    <div class="metric">
+        <span class="metric-label">Listed value</span>
+        <strong>@totalValue.ToString("N0") Ks</strong>
+    </div>
+    <div class="metric">
+        <span class="metric-label">Last update</span>
+        <strong>@lastUpdated</strong>
+    </div>
+</section>
+
+<section class="toolbar">
+    <div class="toolbar-title">Product Register</div>
+    <input id="productSearch" class="form-control search-box" type="search" placeholder="Filter products..." aria-label="Filter products" />
+</section>
+
+<section class="ledger-panel">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <h2 class="h4">No products yet</h2>
+            <p class="text-muted mb-4">Add the first item to start the Kyat inventory list.</p>
+            <a class="btn btn-accent" asp-action="Create">Add Item</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col" class="text-end">Price</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model)
+                    {
+                        <tr class="product-row" data-product-name="@product.Name.ToLowerInvariant()">
+                            <td>
+                                <strong>@product.Name</strong>
+                                <div class="text-muted small">Added @product.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</div>
+                            </td>
+                            <td class="text-end">
+                                <span class="price-pill">@product.Price.ToString("N0") Ks</span>
+                            </td>
+                            <td class="text-end actions">
+                                <a class="btn btn-sm btn-outline-accent" asp-action="Edit" asp-route-id="@product.Id">Edit</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@product.Id">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

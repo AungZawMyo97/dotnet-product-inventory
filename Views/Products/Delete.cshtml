@@ -1,0 +1,31 @@
+@model Product
+
+@{
+    ViewData["Title"] = "Delete Item";
+}
+
+<section>
+    <div class="page-kicker">Delete confirmation</div>
+    <h1 class="page-title">Delete Item</h1>
+    <p class="page-copy mt-3">Confirm the item before removing it from the SQL Server inventory table.</p>
+</section>
+
+<form asp-action="Delete" method="post" class="form-card">
+    <input asp-for="Id" type="hidden" />
+
+    <div class="delete-summary mb-4">
+        <div>
+            <span class="text-muted d-block">Product</span>
+            <strong>@Model.Name</strong>
+        </div>
+        <div>
+            <span class="text-muted d-block">Price</span>
+            <strong>@Model.Price.ToString("N0") Ks</strong>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row gap-2">
+        <button type="submit" class="btn btn-danger">Delete Item</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

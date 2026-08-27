@@ -1,0 +1,41 @@
+@model ProductEditorViewModel
+
+@{
+    var formTitle = ViewData["FormTitle"]?.ToString() ?? "Product";
+    var submitText = ViewData["SubmitText"]?.ToString() ?? "Save";
+}
+
+<section>
+    <div class="page-kicker">Counter price maintenance</div>
+    <h1 class="page-title">@formTitle</h1>
+    <p class="page-copy mt-3">Enter the selling price in Myanmar Kyat. Prices are displayed as whole Kyat amounts in the register.</p>
+</section>
+
+<form asp-action="@ViewContext.RouteData.Values["action"]" method="post" class="form-card">
+    <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+    <input asp-for="Id" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" autocomplete="off" autofocus />
+        <span asp-validation-for="Name" class="small"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Price" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">Ks</span>
+            <input asp-for="Price" class="form-control" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="45000" />
+        </div>
+        <span asp-validation-for="Price" class="small"></span>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row gap-2">
+        <button type="submit" class="btn btn-accent">@submitText</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
